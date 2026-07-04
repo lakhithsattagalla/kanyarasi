@@ -4,6 +4,8 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const bodyParser = require('body-parser');
 const dotenv = require('dotenv');
+const path = require('path');
+const fs = require('fs');
 const connectDatabase = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
 const agentRoutes = require('./routes/agentRoutes');
@@ -34,6 +36,30 @@ app.use('/api/auth', authRoutes);
 app.use('/api/agent', authenticateToken, agentRoutes);
 app.use('/api/data', authenticateToken, dataRoutes);
 app.use('/api/report', authenticateToken, reportRoutes);
+
+app.get('/', (req, res) => {
+  const clientDistPath = path.join(__dirname, 'client', 'dist', 'index.html');
+  if (fs.existsSync(clientDistPath)) {
+    return res.sendFile(clientDistPath);
+  }
+
+  res.type('html').send(`<!DOCTYPE html>
+    <html lang="en">
+      <head><meta charset="utf-8" /><title>AI Rural Healthcare Guardian</title></head>
+      <body>
+        <h1>AI Rural Healthcare Guardian</h1>
+        <p>The frontend is available at <a href="http://localhost:3000">http://localhost:3000</a>.</p>
+      </body>
+    </html>`);
+});
+
+const clientDistPath = path.join(__dirname, 'client', 'dist');
+if (fs.existsSync(clientDistPath)) {
+  app.use(express.static(clientDistPath));
+  app.get('*', (req, res) => {
+    res.sendFile(path.join(clientDistPath, 'index.html'));
+  });
+}
 
 app.use(errorHandler);
 

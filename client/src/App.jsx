@@ -14,8 +14,18 @@ import RemindersPage from './pages/RemindersPage';
 import ContactsPage from './pages/ContactsPage';
 import NotificationsPage from './pages/NotificationsPage';
 
+const getStoredUser = () => {
+  try {
+    const storedUser = localStorage.getItem('user');
+    return storedUser ? JSON.parse(storedUser) : null;
+  } catch (error) {
+    localStorage.removeItem('user');
+    return null;
+  }
+};
+
 function App() {
-  const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('user') || 'null'));
+  const [user, setUser] = useState(() => getStoredUser());
   const [token, setToken] = useState(() => localStorage.getItem('token'));
 
   const authValue = useMemo(() => ({ user, token, setUser, setToken }), [user, token]);
